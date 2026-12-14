@@ -250,9 +250,9 @@ void main() {
       () async {
     await build({'limit': 25, 'hasRecommendation': true});
     final legacy = _LegacyImpl();
-    locator.unregister<SearchRepository>();
+    await locator.unregister<SearchRepository>();
     locator.registerSingleton<SearchRepository>(legacy);
-    locator.unregister<RecommenderRepository>();
+    await locator.unregister<RecommenderRepository>();
     locator.registerSingleton<RecommenderRepository>(legacy);
 
     // Called directly through the interface: their own default applies.

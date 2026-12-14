@@ -251,9 +251,9 @@ void main() {
       () async {
     await build({'searchHandler': 'hybrid'});
     final legacy = _LegacyImpl();
-    locator.unregister<SearchRepository>();
+    await locator.unregister<SearchRepository>();
     locator.registerSingleton<SearchRepository>(legacy);
-    locator.unregister<FeedbackRepository>();
+    await locator.unregister<FeedbackRepository>();
     locator.registerSingleton<FeedbackRepository>(legacy);
 
     // Called directly: their own default applies, as before.
