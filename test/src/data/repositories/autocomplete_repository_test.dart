@@ -146,6 +146,63 @@ void main() {
       expect(captured.single.containsKey('quantity_from'), isFalse);
     });
 
+    test('salla_ store, out-of-stock hidden: is_available=true and status=[sale], no quantity_from', () async {
+      setOptions(platformName: 'salla_1');
+      setGlobalSettings(const GlobalSettings(disableQuantityFilter: false));
+      when(mockApiClient.get(
+        any,
+        queryParameters: anyNamed('queryParameters'),
+      )).thenAnswer((_) async => lablebResponse({'results': []}));
+
+      await repository.getSuggestions(query: 'boo');
+
+      final captured = verify(mockApiClient.get(
+        any,
+        queryParameters: captureAnyNamed('queryParameters'),
+      )).captured;
+      expect(captured.single['is_available'], true);
+      expect(captured.single['status'], ['sale']);
+      expect(captured.single.containsKey('quantity_from'), isFalse);
+    });
+
+    test('salla_ store, out-of-stock shown: status=[sale, out], no is_available', () async {
+      setOptions(platformName: 'salla_1');
+      setGlobalSettings(const GlobalSettings(showOutofStackProducts: true));
+      when(mockApiClient.get(
+        any,
+        queryParameters: anyNamed('queryParameters'),
+      )).thenAnswer((_) async => lablebResponse({'results': []}));
+
+      await repository.getSuggestions(query: 'boo');
+
+      final captured = verify(mockApiClient.get(
+        any,
+        queryParameters: captureAnyNamed('queryParameters'),
+      )).captured;
+      expect(captured.single['status'], ['sale', 'out']);
+      expect(captured.single.containsKey('is_available'), isFalse);
+      expect(captured.single.containsKey('quantity_from'), isFalse);
+    });
+
+    test('zid_ store keeps is_available + quantity_from and gets no status', () async {
+      setOptions(platformName: 'zid_1');
+      setGlobalSettings(const GlobalSettings());
+      when(mockApiClient.get(
+        any,
+        queryParameters: anyNamed('queryParameters'),
+      )).thenAnswer((_) async => lablebResponse({'results': []}));
+
+      await repository.getSuggestions(query: 'boo');
+
+      final captured = verify(mockApiClient.get(
+        any,
+        queryParameters: captureAnyNamed('queryParameters'),
+      )).captured;
+      expect(captured.single['is_available'], true);
+      expect(captured.single['quantity_from'], 1);
+      expect(captured.single.containsKey('status'), isFalse);
+    });
+
     test('unwraps the response envelope and falls back to name/metadata for flat items', () async {
       when(mockApiClient.get(
         any,

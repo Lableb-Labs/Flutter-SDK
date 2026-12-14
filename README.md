@@ -35,7 +35,7 @@ Add this package to your `pubspec.yaml`:
 
 ```yaml
 dependencies:
-  lableb_flutter_sdk: ^1.1.1
+  lableb_flutter_sdk: ^1.2.0
 ```
 
 Then run:

@@ -1,5 +1,6 @@
 import 'package:get_it/get_it.dart';
 
+import '../core/limit.dart';
 import '../di/locator.dart';
 import '../domain/entities/global_settings_entity.dart';
 import '../domain/entities/recommender_entity.dart';
@@ -22,6 +23,8 @@ abstract interface class RecommendationsBuilderStart {
 
 /// Options step for enriching and executing recommendations.
 abstract interface class RecommendationsBuilderOptions {
+  /// Sets the maximum number of recommendations. When not called, the
+  /// dashboard's `limit` from the settings endpoint is used, or 10.
   RecommendationsBuilderOptions limit(int value);
 
   RecommendationsBuilderOptions withFilters(Map<String, dynamic> filters);
@@ -35,7 +38,8 @@ class RecommendationsBuilder
     implements RecommendationsBuilderStart, RecommendationsBuilderOptions {
   String? _userId;
   String? _itemId;
-  int _limit = 10;
+  // Null until limit() sets it: send() then uses the dashboard's limit.
+  int? _limit;
   Map<String, dynamic>? _filters;
   Map<String, dynamic>? _context;
 
@@ -105,7 +109,7 @@ class RecommendationsBuilder
     return repo.getRecommendations(
       userId: _userId,
       itemId: _itemId,
-      limit: _limit,
+      limit: resolveLimit(_limit),
       filters: _filters,
       context: _context,
     );

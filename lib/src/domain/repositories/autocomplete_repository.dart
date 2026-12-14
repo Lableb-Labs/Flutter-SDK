@@ -8,7 +8,8 @@ abstract class AutocompleteRepository {
   /// Gets autocomplete suggestions for a given query.
   /// 
   /// [query] - The partial query string.
-  /// [limit] - Maximum number of suggestions to return (default: 10).
+  /// [limit] - Maximum number of suggestions to return. When omitted, the
+  /// dashboard's `limit` from the settings endpoint is used, or 10.
   /// [filters] - Optional filters to apply.
   /// 
   /// Returns a list of autocomplete suggestions.

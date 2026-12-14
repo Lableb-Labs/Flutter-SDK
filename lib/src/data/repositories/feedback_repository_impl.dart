@@ -1,4 +1,5 @@
 import '../../api/api_client.dart';
+import '../../core/search_handler.dart';
 import '../../di/locator.dart';
 import '../../exceptions/exceptions.dart';
 import '../../domain/repositories/feedback_repository.dart';
@@ -18,7 +19,9 @@ class FeedbackRepositoryImpl implements FeedbackRepository {
 
   @override
   Future<void> submitSearchFeedbackEvent({
-    String handler = 'default',
+    // Nullable with no default, like SearchRepositoryImpl.search: an omitted
+    // handler arrives as null and the dashboard's searchHandler applies.
+    String? handler,
     required String query,
     required SearchFeedbackEventType eventType,
     required String itemId,
@@ -47,7 +50,7 @@ class FeedbackRepositoryImpl implements FeedbackRepository {
     final request = SearchFeedbackEventRequest(
       platformName: platformName,
       indexName: options.indexName,
-      handler: handler,
+      handler: resolveSearchHandler(handler),
       query: query,
       eventType: eventType,
       itemId: itemId,
@@ -101,7 +104,7 @@ class FeedbackRepositoryImpl implements FeedbackRepository {
       final userId = metadata?['user_id'] as String?;
       final userIp = metadata?['user_ip'] as String?;
       final userCountry = metadata?['user_country'] as String?;
-      final handler = metadata?['handler'] as String? ?? 'default';
+      final handler = metadata?['handler'] as String?;
 
       // The former `/feedback/search` fallback is gone: the documented API has
       // a single search-feedback endpoint, so this always delegates to it.

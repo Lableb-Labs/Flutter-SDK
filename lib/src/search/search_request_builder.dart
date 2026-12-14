@@ -1,5 +1,8 @@
 import 'package:get_it/get_it.dart';
 
+import '../core/limit.dart';
+import '../core/search_handler.dart';
+import '../di/locator.dart';
 import '../domain/repositories/search_repository.dart';
 
 /// Entry step for building a search request.
@@ -24,14 +27,17 @@ abstract interface class SearchRequestBuilderOptions {
     String direction,
   });
 
-  /// Sets pagination.
+  /// Sets pagination. When [pageSize] is omitted (or [paginate] is never
+  /// called), the dashboard's `limit` from the settings endpoint is used, or
+  /// 10 when settings have none.
   SearchRequestBuilderOptions paginate({
     int page,
     int pageSize,
   });
 
-  /// Sets the Lableb search handler to use (as configured on the project's
-  /// dashboard). Defaults to `'default'`.
+  /// Sets the Lableb search handler to use. When not called, the dashboard's
+  /// `searchHandler` from the settings endpoint is used, or `'default'` when
+  /// settings have none.
   SearchRequestBuilderOptions withHandler(String handler);
 
   /// Executes the search through the locator-resolved repository.
@@ -44,8 +50,9 @@ class SearchRequestBuilder
   Map<String, dynamic>? _filters;
   Map<String, String>? _sort;
   int _page = 1;
-  int _pageSize = 10;
-  String _handler = 'default';
+  // Null until paginate() sets it: send() then uses the dashboard's limit.
+  int? _pageSize;
+  String? _handler;
 
   @override
   SearchRequestBuilderOptions forQuery(String query) {
@@ -80,10 +87,12 @@ class SearchRequestBuilder
   @override
   SearchRequestBuilderOptions paginate({
     int page = 1,
-    int pageSize = 10,
+    // Nullable with no default (valid override): an omitted pageSize stays
+    // unset so the dashboard's limit applies.
+    int? pageSize,
   }) {
     assert(page >= 1, 'page must be >= 1');
-    assert(pageSize >= 1, 'pageSize must be >= 1');
+    assert(pageSize == null || pageSize >= 1, 'pageSize must be >= 1');
     _page = page;
     _pageSize = pageSize;
     return this;
@@ -102,14 +111,15 @@ class SearchRequestBuilder
     assert(query != null && query.trim().isNotEmpty, 'query is required');
 
     final repo = GetIt.instance<SearchRepository>();
+    await sdkSettingsReady();
     // ignore: deprecated_member_use_from_same_package
     return repo.search(
       query: query!,
       filters: _filters,
       sort: _sort,
       page: _page,
-      pageSize: _pageSize,
-      handler: _handler,
+      pageSize: resolveLimit(_pageSize),
+      handler: resolveSearchHandler(_handler),
     );
   }
 }

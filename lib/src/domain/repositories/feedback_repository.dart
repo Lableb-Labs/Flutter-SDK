@@ -58,7 +58,8 @@ abstract class FeedbackRepository {
   /// - [itemId], [itemOrder] (starting from 1)
   ///
   /// Optional:
-  /// - [handler] (defaults to `default`)
+  /// - [handler] (defaults to the dashboard's `searchHandler` from the
+  ///   settings endpoint, or `default` when settings have none)
   /// - [itemPrice], [itemQuantity], [cartId], [url]
   /// - [sessionId], [userId], [userIp], [userCountry]
   /// - [requestSource] (`web`, `mobile`, `ios`, ...)

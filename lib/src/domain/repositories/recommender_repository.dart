@@ -19,7 +19,8 @@ abstract class RecommenderRepository {
   /// 
   /// [userId] - Optional user ID for personalized recommendations.
   /// [itemId] - Optional item ID for item-based recommendations.
-  /// [limit] - Maximum number of recommendations to return (default: 10).
+  /// [limit] - Maximum number of recommendations to return. When omitted,
+  /// the dashboard's `limit` from the settings endpoint is used, or 10.
   /// [filters] - Optional filters to apply.
   /// [context] - Optional context data for recommendations.
   /// 

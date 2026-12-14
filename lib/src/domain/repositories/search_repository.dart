@@ -23,7 +23,12 @@ abstract class SearchRepository {
   /// [filters] - Optional filters to apply to the search.
   /// [sort] - Optional sort parameters.
   /// [page] - Page number for pagination (default: 1).
-  /// [pageSize] - Number of results per page (default: 10).
+  /// [pageSize] - Number of results per page. When omitted, the dashboard's
+  /// `limit` from the settings endpoint is used, or 10 when settings have
+  /// none.
+  /// [handler] - Lableb search handler. When omitted, the dashboard's
+  /// `searchHandler` from the settings endpoint is used, or `'default'` when
+  /// settings have none.
   /// 
   /// Returns a list of search results and pagination info.
   /// Throws [LablebException] if search fails.

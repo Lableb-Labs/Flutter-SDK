@@ -229,6 +229,54 @@ void main() {
       expect(query.containsKey('quantity_from'), isFalse);
     });
 
+    test('salla_ store, out-of-stock hidden: is_available=true and status=[sale], no quantity_from', () async {
+      setSdkOptions(platformName: 'salla_1');
+      setGlobalSettings(const GlobalSettings(hasRecommendation: true, disableQuantityFilter: false));
+      stubPost({'response': {'results': []}});
+
+      await repository.getRecommendations(itemId: 'item-1');
+
+      final captured = verify(mockApiClient.get(
+        any,
+        queryParameters: captureAnyNamed('queryParameters'),
+      )).captured;
+      expect(captured.single['is_available'], true);
+      expect(captured.single['status'], ['sale']);
+      expect(captured.single.containsKey('quantity_from'), isFalse);
+    });
+
+    test('salla_ store, out-of-stock shown: status=[sale, out], no is_available', () async {
+      setSdkOptions(platformName: 'salla_1');
+      setGlobalSettings(const GlobalSettings(hasRecommendation: true, showOutofStackProducts: true));
+      stubPost({'response': {'results': []}});
+
+      await repository.getRecommendations(itemId: 'item-1');
+
+      final captured = verify(mockApiClient.get(
+        any,
+        queryParameters: captureAnyNamed('queryParameters'),
+      )).captured;
+      expect(captured.single['status'], ['sale', 'out']);
+      expect(captured.single.containsKey('is_available'), isFalse);
+      expect(captured.single.containsKey('quantity_from'), isFalse);
+    });
+
+    test('zid_ store keeps is_available + quantity_from and gets no status', () async {
+      setSdkOptions(platformName: 'zid_1');
+      setGlobalSettings(const GlobalSettings(hasRecommendation: true, ));
+      stubPost({'response': {'results': []}});
+
+      await repository.getRecommendations(itemId: 'item-1');
+
+      final captured = verify(mockApiClient.get(
+        any,
+        queryParameters: captureAnyNamed('queryParameters'),
+      )).captured;
+      expect(captured.single['is_available'], true);
+      expect(captured.single['quantity_from'], 1);
+      expect(captured.single.containsKey('status'), isFalse);
+    });
+
     test('sends request_source, lang and session_id when configured', () async {
       setSdkOptions(requestSource: 'mobile', lang: 'ar', sessionId: 'sess-1');
       stubPost({'response': {'results': []}});

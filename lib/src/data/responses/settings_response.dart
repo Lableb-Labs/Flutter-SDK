@@ -12,16 +12,27 @@ class SettingsResponse {
   /// `searchAPIKey`, or null when it is missing or empty.
   final String? searchApiKey;
 
+  /// `searchHandler`, or null when it is missing or empty.
+  final String? searchHandler;
+
+  /// `limit`, or null when it is missing, not a positive whole number, or
+  /// not parseable.
+  final int? limit;
+
   const SettingsResponse({
     required this.showOutofStackProducts,
     required this.hasRecommendation,
     required this.disableQuantityFilter,
     this.searchApiKey,
+    this.searchHandler,
+    this.limit,
   });
 
   factory SettingsResponse.fromJson(Map<String, dynamic> json) {
     final response = json['response'] as Map<String, dynamic>? ?? const {};
     final searchApiKey = (response['searchAPIKey'] as String?)?.trim();
+    final rawHandler = response['searchHandler'];
+    final searchHandler = rawHandler is String ? rawHandler.trim() : null;
     return SettingsResponse(
       showOutofStackProducts:
           response['showOutofStackProducts'] as bool? ?? false,
@@ -30,7 +41,25 @@ class SettingsResponse {
           response['disableQuantityFilter'] as bool? ?? false,
       searchApiKey:
           searchApiKey == null || searchApiKey.isEmpty ? null : searchApiKey,
+      searchHandler: searchHandler == null || searchHandler.isEmpty
+          ? null
+          : searchHandler,
+      limit: _parseLimit(response['limit']),
     );
+  }
+
+  static int? _parseLimit(Object? raw) {
+    num? value;
+    if (raw is num) {
+      value = raw;
+    } else if (raw is String) {
+      value = num.tryParse(raw.trim());
+    }
+    if (value == null || !value.isFinite || value != value.truncate()) {
+      return null;
+    }
+    final limit = value.toInt();
+    return limit >= 1 ? limit : null;
   }
 
   GlobalSettings toEntity() => GlobalSettings(
@@ -38,5 +67,7 @@ class SettingsResponse {
         hasRecommendation: hasRecommendation,
         disableQuantityFilter: disableQuantityFilter,
         searchApiKey: searchApiKey,
+        searchHandler: searchHandler,
+        limit: limit,
       );
 }

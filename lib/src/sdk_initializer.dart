@@ -52,19 +52,36 @@ class LablebSDK {
       ? locator<GlobalSettings>().hasRecommendation
       : false;
 
-  /// Whether out-of-stock products should be included in search/autocomplete
-  /// results, per the Lableb dashboard's global settings.
+  /// Whether out-of-stock products should be included in search,
+  /// autocomplete and recommend results, per the Lableb dashboard's global
+  /// settings. Salla stores (`salla_...`) filter on `status` as well; see
+  /// [GlobalSettings.showOutofStackProducts].
   static bool get showOutOfStockProducts =>
       locator.isRegistered<GlobalSettings>()
           ? locator<GlobalSettings>().showOutofStackProducts
           : false;
 
   /// Whether the `quantity_from` search/autocomplete filter is disabled,
-  /// per the Lableb dashboard's global settings.
+  /// per the Lableb dashboard's global settings. Salla stores never send
+  /// `quantity_from`.
   static bool get disableQuantityFilter =>
       locator.isRegistered<GlobalSettings>()
           ? locator<GlobalSettings>().disableQuantityFilter
           : false;
+
+  /// The search handler from the Lableb dashboard's global settings
+  /// (`searchHandler`), or null when settings have none. Search and search
+  /// feedback use it when the app passes no handler; otherwise `'default'`.
+  static String? get searchHandler => locator.isRegistered<GlobalSettings>()
+      ? locator<GlobalSettings>().searchHandler
+      : null;
+
+  /// The result limit from the Lableb dashboard's global settings (`limit`),
+  /// or null when settings have none. Search (page size), autocomplete and
+  /// recommend use it when the app passes no limit; otherwise 10.
+  static int? get limit => locator.isRegistered<GlobalSettings>()
+      ? locator<GlobalSettings>().limit
+      : null;
 
   /// The language sent as `lang` on search, autocomplete and recommend
   /// requests, or null when none is sent.

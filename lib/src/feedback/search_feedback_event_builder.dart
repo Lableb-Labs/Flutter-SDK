@@ -1,5 +1,7 @@
 import 'package:get_it/get_it.dart';
 
+import '../core/search_handler.dart';
+import '../di/locator.dart';
 import '../domain/repositories/feedback_repository.dart';
 
 /// Entry point step for building and sending a Search Feedback Event.
@@ -27,7 +29,9 @@ abstract interface class SearchFeedbackEventBuilderItem {
 
 /// Final step: optional enrichment + terminal send/build.
 abstract interface class SearchFeedbackEventBuilderReady {
-  /// Overrides the search handler (defaults to `default`).
+  /// Overrides the search handler. When not called, [send] uses the
+  /// dashboard's `searchHandler` from the settings endpoint, or `default`
+  /// when settings have none; [build]'s payload reports `default`.
   SearchFeedbackEventBuilderReady withHandler(String handler);
 
   SearchFeedbackEventBuilderReady withUrl(String url);
@@ -56,6 +60,8 @@ abstract interface class SearchFeedbackEventBuilderReady {
 
 /// Immutable payload produced by the builder.
 class SearchFeedbackEventPayload {
+  /// The handler set with `withHandler`, or `'default'` when none was set
+  /// (`send()` then uses the dashboard's `searchHandler` instead).
   final String handler;
   final String query;
   final SearchFeedbackEventType eventType;
@@ -99,7 +105,8 @@ class SearchFeedbackEventBuilder
         SearchFeedbackEventBuilderEvent,
         SearchFeedbackEventBuilderItem,
         SearchFeedbackEventBuilderReady {
-  String _handler = 'default';
+  // Null until withHandler(): send() then uses the dashboard's searchHandler.
+  String? _handler;
   String? _query;
   SearchFeedbackEventType? _eventType;
   String? _itemId;
@@ -200,7 +207,7 @@ class SearchFeedbackEventBuilder
     assert(itemOrder != null && itemOrder >= 1, 'itemOrder must be >= 1');
 
     return SearchFeedbackEventPayload(
-      handler: _handler,
+      handler: _handler ?? defaultSearchHandler,
       query: query!,
       eventType: eventType!,
       itemId: itemId!,
@@ -223,9 +230,10 @@ class SearchFeedbackEventBuilder
 
     // Enforce locator-based execution.
     final repo = GetIt.instance<FeedbackRepository>();
+    await sdkSettingsReady();
     // ignore: deprecated_member_use_from_same_package
     await repo.submitSearchFeedbackEvent(
-      handler: payload.handler,
+      handler: resolveSearchHandler(_handler),
       query: payload.query,
       eventType: payload.eventType,
       itemId: payload.itemId,
