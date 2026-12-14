@@ -1,4 +1,6 @@
 import '../../api/api_client.dart';
+import '../../core/limit.dart';
+import '../../core/stock_filters.dart';
 import '../../di/locator.dart';
 import '../../domain/entities/global_settings_entity.dart';
 import '../../domain/entities/recommender_entity.dart';
@@ -28,7 +30,10 @@ class RecommenderRepositoryImpl implements RecommenderRepository {
   Future<List<RecommenderEntity>> getRecommendations({
     String? userId,
     String? itemId,
-    int limit = 10,
+    // Nullable with no default (a valid override of the interface's
+    // `int limit = 10`): an omitted value arrives as null and the
+    // dashboard's limit applies.
+    int? limit,
     Map<String, dynamic>? filters,
     Map<String, dynamic>? context,
   }) async {
@@ -63,7 +68,7 @@ class RecommenderRepositoryImpl implements RecommenderRepository {
       final request = RecommenderRequest(
         userId: userId,
         itemId: itemId,
-        limit: limit,
+        limit: resolveLimit(limit),
         filters: filters,
         context: context,
         requestSource: options.requestSource,
@@ -73,13 +78,11 @@ class RecommenderRepositoryImpl implements RecommenderRepository {
 
       final queryParameters = request.toQueryParameters();
       queryParameters['apikey'] = _apiClient.apiKey;
-      final globalSettings = locator<GlobalSettings>();
-      if (!globalSettings.showOutofStackProducts) {
-        queryParameters['is_available'] = true;
-        if (!globalSettings.disableQuantityFilter) {
-          queryParameters['quantity_from'] = 1;
-        }
-      }
+      applyStockFilters(
+        queryParameters,
+        locator<GlobalSettings>(),
+        platformName: platformName,
+      );
 
       final response = await _apiClient.get(
         '/v2/projects/$platformName/indices/${options.indexName}/recommend',

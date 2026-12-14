@@ -5,6 +5,32 @@ All notable changes to this package are documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## Unreleased
+
+### Added
+
+- Salla stores (`platformName` starting with `salla_`) get their own stock
+  filters from the `showOutofStackProducts` setting on search, autocomplete
+  and recommend requests: `is_available=true&status=sale` when out-of-stock
+  products are hidden (the default), and `status=sale&status=out` when they
+  are shown. Salla requests never send `quantity_from`. Zid and every other
+  store send the same filters as before.
+- Search and search feedback use the dashboard's `searchHandler` from the
+  settings endpoint when the app passes no handler (`search()`,
+  `searchRequest()` without `withHandler`, `searchFeedbackEvent()`,
+  `submitSearchFeedbackEvent`, and the legacy `submitSearchFeedback`). An
+  explicit handler, including `'default'`, still wins, and stores whose
+  settings have no `searchHandler` keep using `'default'`. Autocomplete and
+  recommend feedback are unchanged. The value is exposed as
+  `LablebSDK.searchHandler`. Public method signatures are unchanged.
+- Search, autocomplete and recommend use the dashboard's `limit` from the
+  settings endpoint when the app passes none (search `pageSize` and
+  `paginate(pageSize:)`, autocomplete `limit`, recommend `limit`). For
+  search it is the page size, so `skip` and the pagination follow it. An
+  explicit value, including 10, still wins, and stores whose settings have
+  no `limit` keep using 10. The value is exposed as `LablebSDK.limit`.
+  Public method signatures are unchanged.
+
 ## 1.1.1
 
 ### Fixed
